@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Pillar 2: Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'targetExam', 'targetDate',
+          'targetPercentile', 'dailyGoal', 'aiSearchGrounding',
+          'aiReasoningMode', 'aiSolutionStyle', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'targetExam', 'targetDate',
+          'targetPercentile', 'dailyGoal', 'aiSearchGrounding',
+          'aiReasoningMode', 'aiSolutionStyle', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.targetExam is string && data.targetExam.size() <= 80
+        && data.targetDate is string && data.targetDate.size() <= 20
+        && data.targetPercentile is string && data.targetPercentile.size() <= 20
+        && data.dailyGoal is number && data.dailyGoal >= 1 && data.dailyGoal <= 300
+        && data.aiSearchGrounding is bool
+        && data.aiReasoningMode in ['fast', 'deep']
+        && data.aiSolutionStyle in ['exam_shortcut', 'detailed_steps', 'concept_first']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'subject', 'chapter', 'dueDate',
+          'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'subject', 'chapter', 'dueDate',
+          'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.subject in ['ph', 'ch', 'ma', 'all']
+        && data.chapter is string && data.chapter.size() <= 120
+        && data.dueDate is string && data.dueDate.size() <= 20
+        && data.priority in ['high', 'medium', 'low']
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionNote(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'questionUid', 'note', 'mistakeTag', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'questionUid', 'note', 'mistakeTag', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.questionUid is string && data.questionUid.size() >= 1 && data.questionUid.size() <= 64 && isValidId(data.questionUid)
+        && data.note is string && data.note.size() <= 1200
+        && data.mistakeTag in ['none', 'concept_gap', 'silly_mistake', 'formula_forgot', 'time_pressure']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAIHistoryEntry(data, userId) {
+      return data.keys().hasAll(['ownerId', 'kind', 'title', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'kind', 'title', 'summary', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.kind in ['solve', 'hint', 'lens', 'assistant']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProgressSummary(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'totalAttempted', 'totalCorrect', 'bookmarkCount',
+          'mockCount', 'streakDays', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'totalAttempted', 'totalCorrect', 'bookmarkCount',
+          'mockCount', 'streakDays', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.totalAttempted is number && data.totalAttempted >= 0 && data.totalAttempted <= 50000
+        && data.totalCorrect is number && data.totalCorrect >= 0 && data.totalCorrect <= 50000
+        && data.bookmarkCount is number && data.bookmarkCount >= 0 && data.bookmarkCount <= 50000
+        && data.mockCount is number && data.mockCount >= 0 && data.mockCount <= 10000
+        && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 5000
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (PII Isolated - strictly owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'targetExam', 'targetDate',
+            'targetPercentile', 'dailyGoal', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'aiSearchGrounding', 'aiReasoningMode', 'aiSolutionStyle', 'updatedAt'
+          ])
+        );
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Subcollection: /users/{userId}/tasks/{taskId}
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId) && userProfileExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'subject', 'chapter', 'dueDate', 'priority', 'completed', 'updatedAt'
+            ])
+          )
+          && userProfileExists(userId);
+        allow delete: if isOwner(userId) && isValidId(taskId) && userProfileExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/notes/{noteId}
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId) && userProfileExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidQuestionNote(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidQuestionNote(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().questionUid == existing().questionUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['note', 'mistakeTag', 'updatedAt'])
+          && userProfileExists(userId);
+        allow delete: if isOwner(userId) && isValidId(noteId) && userProfileExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/aiHistory/{entryId}
+      match /aiHistory/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId) && userProfileExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(entryId)
+          && isValidAIHistoryEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && userProfileExists(userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(entryId) && userProfileExists(userId);
+      }
+
+      // Subcollection: /users/{userId}/progress/{docId}
+      match /progress/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId) && userProfileExists(userId);
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(docId)
+          && isValidProgressSummary(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(docId)
+          && isValidProgressSummary(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalAttempted', 'totalCorrect', 'bookmarkCount', 'mockCount', 'streakDays', 'updatedAt'
+          ])
+          && userProfileExists(userId);
+        allow delete: if isOwner(userId) && isValidId(docId) && userProfileExists(userId);
+      }
+    }
+  }
+}

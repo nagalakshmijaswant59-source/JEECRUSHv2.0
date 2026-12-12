@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated JEE student profile and Gemini AI service preferences (owner-only PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "targetExam": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "targetPercentile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dailyGoal": {
+          "type": "number"
+        },
+        "aiSearchGrounding": {
+          "type": "boolean"
+        },
+        "aiReasoningMode": {
+          "type": "string",
+          "enum": ["fast", "deep"]
+        },
+        "aiSolutionStyle": {
+          "type": "string",
+          "enum": ["exam_shortcut", "detailed_steps", "concept_first"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "targetExam",
+        "targetDate",
+        "targetPercentile",
+        "dailyGoal",
+        "aiSearchGrounding",
+        "aiReasoningMode",
+        "aiSolutionStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Student study plan item tracked in JEECRUSH 2.0.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["ph", "ch", "ma", "all"]
+        },
+        "chapter": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "chapter",
+        "dueDate",
+        "priority",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionNote": {
+      "title": "QuestionNote",
+      "description": "Personal revision note and mistake tag attached to a specific PYQ.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionUid": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "mistakeTag": {
+          "type": "string",
+          "enum": ["none", "concept_gap", "silly_mistake", "formula_forgot", "time_pressure"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "questionUid",
+        "note",
+        "mistakeTag",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AIHistoryEntry": {
+      "title": "AIHistoryEntry",
+      "description": "Saved Gemini AI solution, hint, or AI Lens visual scan record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["solve", "hint", "lens", "assistant"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "ProgressSummary": {
+      "title": "ProgressSummary",
+      "description": "Compact cloud-synced JEE practice metrics snapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "totalAttempted": {
+          "type": "number"
+        },
+        "totalCorrect": {
+          "type": "number"
+        },
+        "bookmarkCount": {
+          "type": "number"
+        },
+        "mockCount": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "totalAttempted",
+        "totalCorrect",
+        "bookmarkCount",
+        "mockCount",
+        "streakDays",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and Gemini AI service configuration (strictly owner-only)."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Student study tracker tasks and revision plans."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/QuestionNote" },
+      "description": "Per-question student notes and mistake classification tags."
+    },
+    "/users/{userId}/aiHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/AIHistoryEntry" },
+      "description": "Saved Gemini AI Lens and solution history."
+    },
+    "/users/{userId}/progress/{docId}": {
+      "schema": { "$ref": "#/entities/ProgressSummary" },
+      "description": "Compact cloud progress metrics synced across devices."
+    }
+  }
+}

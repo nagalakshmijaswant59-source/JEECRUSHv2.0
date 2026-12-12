@@ -1,0 +1,260 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Safe area padding for standalone PWA bottom bars */
+.pb-safe {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+/* Luminous Academic Studio subtle architectural dot canvas */
+.editorial-canvas {
+  background-color: #F8FAFC;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.dark .editorial-canvas {
+  background-color: #070B14;
+  background-image: radial-gradient(rgba(96, 165, 250, 0.065) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* AMOLED Obsidian true-black theme overrides */
+html.theme-amoled,
+html.theme-amoled body,
+html.theme-amoled .min-h-screen,
+html.theme-amoled .editorial-canvas {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+html.theme-amoled aside,
+html.theme-amoled header,
+html.theme-amoled nav[aria-label="Mobile navigation"] {
+  background-color: #06080D !important;
+  border-color: #171D29 !important;
+}
+
+html.theme-amoled section,
+html.theme-amoled .dark\:bg-\[\#11182B\],
+html.theme-amoled .dark\:bg-\[\#121826\],
+html.theme-amoled .dark\:bg-\[\#10182B\],
+html.theme-amoled .dark\:bg-\[\#11192E\] {
+  background-color: #0A0D14 !important;
+  border-color: #1B2230 !important;
+}
+
+/* Warm Parchment eye-care reading theme */
+html.theme-sepia,
+html.theme-sepia body,
+html.theme-sepia .min-h-screen,
+html.theme-sepia .editorial-canvas {
+  background-color: #F3EAD8 !important;
+  background-image: none !important;
+  color: #231C14 !important;
+}
+
+html.theme-sepia aside,
+html.theme-sepia header,
+html.theme-sepia nav[aria-label="Mobile navigation"] {
+  background-color: #FAF3E5 !important;
+  border-color: #E2D5BE !important;
+}
+
+html.theme-sepia section,
+html.theme-sepia .bg-white {
+  background-color: #FCF7EC !important;
+  border-color: #E2D5BE !important;
+}
+
+html.theme-sepia .bg-slate-50,
+html.theme-sepia .bg-slate-50\/70,
+html.theme-sepia .bg-slate-100 {
+  background-color: #EFE5D1 !important;
+}
+
+/* Ultra-fast GPU CSS dot grid for Rough Writing Pad */
+.rough-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+.dark .rough-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1.25px, transparent 1.25px);
+}
+
+/* MathML & KaTeX & PYQ Rich Content styling */
+.pyq-rich {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.pyq-rich p {
+  margin: 0 0 0.7em;
+}
+
+.pyq-rich p:last-child {
+  margin-bottom: 0;
+}
+
+.pyq-rich blockquote {
+  margin: 0 0 0.6em;
+  padding: 0;
+}
+
+.pyq-rich math {
+  font-size: 1.08em;
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math, serif;
+}
+
+.pyq-rich .katex-display,
+.pyq-rich .mdisp {
+  margin: 0.75em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.pyq-rich img.dg {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  margin: 8px 4px;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .pyq-rich img.dg {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.pyq-rich .tbw {
+  overflow-x: auto;
+  margin: 14px 0;
+  max-width: 100%;
+}
+
+.pyq-rich table.mt {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  line-height: 1.5;
+  min-width: min(100%, 300px);
+}
+
+.pyq-rich table.mt th,
+.pyq-rich table.mt td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dark .pyq-rich table.mt th,
+.dark .pyq-rich table.mt td {
+  border-color: #26334d;
+}
+
+.pyq-rich table.mt th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.dark .pyq-rich table.mt th {
+  background: #162038;
+}
+
+.pyq-rich-compact img.dg {
+  max-height: 52px;
+  padding: 3px;
+  margin: 2px 4px;
+}
+
+.pyq-rich-compact p {
+  display: inline;
+  margin: 0;
+}
+
+/* Kinetic brand crest, friendly creature Tom float & voice wave animations */
+@keyframes pyq-shake {
+  20% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+  100% { transform: none; }
+}
+
+.animate-pyq-shake {
+  animation: pyq-shake 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes jc-prism-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes jc-prism-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+
+@keyframes jc-tom-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes jc-voice-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.jc-prism-orbit {
+  transform-origin: 32px 32px;
+  animation: jc-prism-spin 11s linear infinite;
+}
+
+.jc-heart-beat {
+  transform-origin: 32px 32px;
+  animation: jc-prism-pulse 2.2s ease-in-out infinite;
+}
+
+.jc-tom-bob {
+  animation: jc-tom-bob 3.2s ease-in-out infinite;
+}
+
+.jc-voice-bar {
+  transform-origin: bottom;
+  animation: jc-voice-bar 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "JEE CRUSH ♥️",
+  "description": "Installable offline-first app for practicing 4,294 curated JEE Main Physics, Chemistry, and Mathematics PYQs with timed CBT mock tests, rough scratchpad, and chapter analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
